@@ -188,6 +188,79 @@ The LLM is instructed to always respond with empathy first when detecting distre
 
 ---
 
+## Voice Features
+
+- Voice input via microphone (ASR)
+- Voice output — AI speaks responses automatically (TTS)
+- Hold 🎤 mic button to speak, release to send
+
+
+---
+
+## Voice Pipeline
+```
+User speaks 🎤
+        ↓
+MediaRecorder captures audio (webm)
+        ↓
+FFmpeg converts webm → wav (16kHz mono)
+        ↓
+faster-whisper transcribes audio → text
+        ↓
+Conversation Manager processes text
+        ↓
+LLM generates text response (streamed)
+        ↓
+Piper TTS converts text → WAV audio
+        ↓
+Base64 encoded → sent to browser
+        ↓
+Web Audio API decodes + plays 🔊
+```
+
+---
+
+## Academic Scope Filtering
+```
+User message arrives
+        ↓
+Layer 1: Keyword check (ethics + wellbeing)
+        ↓
+Layer 2: LLM classifier (is this academic? YES/NO)
+        ↓
+Academic → process normally
+Non-academic → polite refusal (not saved to memory)
+```
+
+---
+
+## New Dependencies
+```bash
+pip install faster-whisper piper-tts soundfile ffmpeg-python
+```
+
+FFmpeg required — download from https://ffmpeg.org and add to PATH
+
+---
+
+## Voice API Endpoints
+
+| Endpoint | Type | Description |
+|---|---|---|
+| `/ws/voice` | WebSocket | Full voice pipeline |
+| `/voice/transcribe` | POST | Audio → text only |
+| `/voice/speak` | POST | Text → audio only |
+
+---
+
+## New Known Limitations
+
+- Voice requires microphone permission in browser
+- Sub-second latency difficult on low-end CPU
+- LLM scope classifier occasionally misclassifies edge cases
+- Sessions lost on server restart
+---
+
 ## Future Improvements
 
 - Redis for persistent session storage
@@ -196,4 +269,5 @@ The LLM is instructed to always respond with empathy first when detecting distre
 - Rate limiting per session
 - Classifier model for more robust policy enforcement
 - GPU support for faster inference
+
 
